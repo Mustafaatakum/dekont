@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Staj Ödeme Takibi</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0e0e0e; --surf:#161616; --surf2:#1f1f1f; --surf3:#282828;
+  --bdr:#2e2e2e; --bdr2:#3a3a3a; --txt:#e8e8e8; --txt2:#8a8a8a; --txt3:#555;
+  --grn:#2ecc71; --grn-bg:#0d2b1a; --grn-bdr:#1a5c38;
+  --red:#e74c3c; --red-bg:#2b0d0d; --red-bdr:#5c1a1a;
+  --acc:#f0a500; --acc-dim:#2b1e00;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;padding-bottom:60px}
+
+/* HEADER */
+.hdr{background:var(--surf);border-bottom:1px solid var(--bdr);padding:12px 16px;position:sticky;top:0;z-index:50}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hdr-title{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--acc);letter-spacing:.04em}
+.hdr-sub{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-top:2px}
+.hdr-acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* NAV */
+.nav{display:flex;align-items:center;background:var(--surf2);border-radius:6px;padding:6px 10px;gap:8px}
+.nav-btn{font-family:var(--mono);font-size:20px;background:none;border:1px solid var(--bdr2);border-radius:4px;color:var(--txt2);cursor:pointer;padding:1px 14px;line-height:1.4;transition:all .15s;user-select:none}
+.nav-btn:hover:not(:disabled){color:var(--acc);border-color:var(--acc)}
+.nav-btn:disabled{opacity:.2;cursor:default}
+.nav-info{flex:1;text-align:center}
+.nav-name{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--acc)}
+.nav-cnt{font-family:var(--mono);font-size:10px;color:var(--txt3);margin-top:2px}
+
+/* BUTTONS */
+.btn{font-family:var(--mono);font-size:11px;padding:6px 10px;border:1px solid var(--bdr2);border-radius:4px;background:var(--surf2);color:var(--txt2);cursor:pointer;transition:all .15s;letter-spacing:.02em}
+.btn:hover{background:var(--surf3);color:var(--txt);border-color:var(--txt3)}
+.btn-acc{background:var(--acc-dim);color:var(--acc);border-color:var(--acc)}
+.btn-acc:hover{background:#3a2600}
+.btn-del{border-color:var(--red-bdr);color:var(--red);background:var(--red-bg)}
+.btn-del:hover{background:#3b1010}
+
+/* MAIN */
+.main{max-width:640px;margin:0 auto;padding:20px 16px}
+
+/* MONTH CARD */
+.card{border:1px solid var(--bdr);border-radius:8px;background:var(--surf);overflow:hidden;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card-head{padding:12px 16px;background:var(--surf2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-stats{font-family:var(--mono);font-size:11px;color:var(--txt3)}
+.card-stats b{color:var(--grn);font-weight:400}
+.prog{width:100%;height:2px;background:var(--bdr)}
+.prog-fill{height:2px;background:var(--grn);transition:width .3s}
+
+/* STUDENT ROW */
+.slist{padding:8px}
+.srow{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border-radius:6px;border:1px solid transparent;transition:background .1s,border-color .1s;margin-bottom:4px}
+.srow:last-child{margin-bottom:0}
+.srow.done{background:var(--grn-bg);border-color:var(--grn-bdr)}
+.srow:not(.done){background:var(--red-bg);border-color:var(--red-bdr)}
+.srow:hover{filter:brightness(1.15)}
+
+.cb{width:24px;height:24px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-size:14px;margin-top:1px}
+.srow.done .cb{background:var(--grn-bg);border:1px solid var(--grn-bdr);color:var(--grn)}
+.srow:not(.done) .cb{background:var(--red-bg);border:1px solid var(--red-bdr);color:transparent}
+
+.sname{flex:1;font-size:18px;font-weight:500;color:var(--txt);line-height:1.5;word-break:break-word;cursor:pointer;padding-top:2px}
+.srow.done .sname{color:var(--grn)}
+
+.sacts{display:flex;flex-direction:column;gap:6px;flex-shrink:0;align-items:center}
+.copy-btn{background:none;border:1px solid var(--bdr2);border-radius:4px;color:var(--txt3);cursor:pointer;padding:4px 7px;font-size:14px;transition:all .15s;line-height:1}
+.copy-btn:hover{color:var(--acc);border-color:var(--acc)}
+.sdel{background:none;border:1px solid var(--bdr2);border-radius:4px;color:var(--txt3);cursor:pointer;padding:4px 7px;font-size:14px;transition:all .15s;line-height:1}
+.sdel:hover{color:var(--red);border-color:var(--red-bdr)}
+
+/* ADD STUDENT */
+.add-row{display:flex;align-items:center;gap:8px;padding:8px;border-top:1px dashed var(--bdr);margin-top:4px}
+.add-inp{flex:1;background:var(--surf2);border:1px solid var(--bdr);border-radius:4px;padding:8px 10px;font-size:14px;font-family:var(--sans);color:var(--txt);outline:none;transition:border-color .15s}
+.add-inp::placeholder{color:var(--txt3)}
+.add-inp:focus{border-color:var(--acc)}
+.add-abtn{font-family:var(--mono);font-size:18px;background:none;border:1px solid var(--bdr2);border-radius:4px;color:var(--txt3);cursor:pointer;padding:4px 12px;transition:all .15s;line-height:1.3;flex-shrink:0}
+.add-abtn:hover{color:var(--acc);border-color:var(--acc)}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;font-family:var(--mono);font-size:13px;color:var(--txt3)}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surf);border:1px solid var(--bdr2);border-radius:8px;padding:24px;min-width:300px;max-width:90vw;animation:fi .15s ease}
+.modal h3{font-family:var(--mono);font-size:14px;color:var(--acc);margin-bottom:16px;letter-spacing:.03em}
+.modal input{width:100%;background:var(--surf2);border:1px solid var(--bdr2);border-radius:4px;padding:8px 12px;font-size:14px;font-family:var(--sans);color:var(--txt);outline:none;margin-bottom:16px}
+.modal input:focus{border-color:var(--acc)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--surf2);border:1px solid var(--bdr2);border-radius:6px;padding:10px 20px;font-family:var(--mono);font-size:12px;color:var(--txt2);opacity:0;transition:all .3s;z-index:300;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">// STAJ ÖDEME TAKİBİ</div>
+      <div class="hdr-sub" id="SINFO">kayıt: —</div>
+    </div>
+    <div class="hdr-acts">
+      <button class="btn btn-acc" id="B_ADD">+ Sonraki Ay</button>
+      <button class="btn" id="B_EXP">&#8595; Dışa Aktar</button>
+      <button class="btn" id="B_IMP">&#8593; İçe Aktar</button>
+      <input type="file" id="F_IMP" accept=".json" style="display:none">
+      <button class="btn" id="B_CLN">&#10005; Eski Temizle</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" id="B_PRV">&#8592;</button>
+    <div class="nav-info">
+      <div class="nav-name" id="N_NAME">—</div>
+      <div class="nav-cnt" id="N_CNT"></div>
+    </div>
+    <button class="nav-btn" id="B_NXT">&#8594;</button>
+  </div>
+</div>
+
+<div class="main" id="APP"></div>
+
+<div class="modal-bg" id="MODAL">
+  <div class="modal">
+    <h3 id="M_TITLE">YENİ AY</h3>
+    <input type="text" id="M_INPUT" placeholder="Ay başlığı">
+    <div class="modal-btns">
+      <button class="btn" id="M_CANCEL">İptal</button>
+      <button class="btn btn-acc" id="M_OK">Oluştur</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="TOAST"></div>
+
+<script>
+var KEY = 'staj1';
+var MONTHS_SHORT = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+var MONTHS_FULL  = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+var DEFAULT_STUDENTS = [
+  'AHMETCAN MATUR',
+  'ARZU TIMARLI',
+  'AYSIMA KESİCİ',
+  'AYŞE NAZ ALTUN',
+  'BAHARSU ÇELİK',
+  'CANSU AYAR',
+  'ÇAĞATAY TAHA YILDIRIM',
+  'EMİRHAN AKÇAY',
+  'HAMZA ALHAMOUD',
+  'KEREM ŞAHİN YILMAZ',
+  'MUHAMMED ALİ GÖZEN',
+  'MUHAMMET EMİN MURÇAK',
+  'OĞUZ KAĞAN ARSLAN',
+  'OZAN TAHA PAKYILDIZ',
+  'ÖMER EFE SAVAŞKAN',
+  'ÖMER SAYİT ÇELİK',
+  'PINAR USTA',
+  'TAHA TOK',
+  'ULAŞ KARAÇOBAN',
+  'YUSUF DOĞAN GÖZEN'
+];
+
+// months[0] = en yeni, months[n-1] = en eski
+var st = {months:[], curIdx:0};
+var modalCb = null;
+
+// ---- PERSIST ----
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(st));
+  var n = new Date();
+  ge('SINFO').textContent = 'kayıt: '+p2(n.getHours())+':'+p2(n.getMinutes())+':'+p2(n.getSeconds());
+}
+function load() {
+  var raw = localStorage.getItem(KEY);
+  if (raw) { try { st = JSON.parse(raw); } catch(e){} }
+  if (!st.months || !st.months.length) {
+    st = {months:[mkMonth(2026, 7, null)], curIdx:0};
+    save();
+  }
+  if (st.curIdx === undefined) st.curIdx = 0;
+  st.curIdx = Math.max(0, Math.min(st.curIdx, st.months.length-1));
+}
+
+// ---- HELPERS ----
+function p2(n){ return String(n).padStart(2,'0'); }
+function ge(id){ return document.getElementById(id); }
+function uid(){ return Date.now() + Math.floor(Math.random()*9999); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function monthTitle(year, month) {
+  // month: 1-12
+  return MONTHS_FULL[month-1] + ' ' + year;
+}
+
+function mkMonth(year, month, srcMonth) {
+  var students;
+  if (srcMonth) {
+    students = srcMonth.students.map(function(s){
+      return {id:uid(), name:s.name, done:false};
+    });
+  } else {
+    students = DEFAULT_STUDENTS.map(function(name){
+      return {id:uid(), name:name, done:false};
+    });
+  }
+  return {
+    id: uid(),
+    title: monthTitle(year, month),
+    year: year,
+    month: month,
+    created: new Date().toISOString(),
+    students: students
+  };
+}
+
+function nextYearMonth(m) {
+  // m: en yeni month objesi
+  var y, mo;
+  if (m && m.year && m.month) {
+    y = m.year; mo = m.month + 1;
+    if (mo > 12) { mo = 1; y++; }
+  } else {
+    var now = new Date();
+    y = now.getFullYear(); mo = now.getMonth() + 2;
+    if (mo > 12) { mo = 1; y++; }
+  }
+  return {year:y, month:mo};
+}
+
+// ---- ACTIONS ----
+function addNextMonth() {
+  var nm = nextYearMonth(st.months[0]);
+  var title = monthTitle(nm.year, nm.month);
+  openModal('YENİ AY EKLE', title, function(val) {
+    var newM = mkMonth(nm.year, nm.month, st.months[0]);
+    newM.title = val || title;
+    st.months.unshift(newM);
+    st.curIdx = 0;
+    save(); render();
+    toast('Yeni ay eklendi!');
+  });
+}
+
+function navigate(dir) {
+  st.curIdx = Math.max(0, Math.min(st.months.length-1, st.curIdx+dir));
+  save(); render();
+}
+
+function cleanOld() {
+  if (st.months.length <= 1) { toast('Silinecek eski ay yok.'); return; }
+  var cut = new Date(); cut.setMonth(cut.getMonth()-3);
+  var before = st.months.length;
+  st.months = st.months.filter(function(m,i){ return i===0 || new Date(m.created)>=cut; });
+  var removed = before - st.months.length;
+  st.curIdx = Math.min(st.curIdx, st.months.length-1);
+  save(); render();
+  toast(removed>0 ? removed+' eski ay silindi.' : 'Silinecek eski ay yok (3 aydan eski).');
+}
+
+function deleteMonth(id) {
+  if (st.months.length <= 1) { toast('Son ayı silemezsin.'); return; }
+  if (!confirm('Bu ayı silmek istiyor musun?')) return;
+  st.months = st.months.filter(function(m){ return m.id!==id; });
+  st.curIdx = Math.min(st.curIdx, st.months.length-1);
+  save(); render(); toast('Ay silindi.');
+}
+
+function toggleStudent(mid, sid) {
+  var m = st.months.find(function(x){ return x.id===mid; });
+  if (!m) return;
+  var s = m.students.find(function(x){ return x.id===sid; });
+  if (!s) return;
+  s.done = !s.done;
+  save(); render();
+}
+
+function deleteStudent(mid, sid) {
+  var m = st.months.find(function(x){ return x.id===mid; });
+  if (!m) return;
+  m.students = m.students.filter(function(s){ return s.id!==sid; });
+  save(); render();
+}
+
+function addStudent(mid) {
+  var inp = ge('SINP-'+mid);
+  if (!inp) return;
+  var val = inp.value.trim();
+  if (!val) return;
+  var m = st.months.find(function(x){ return x.id===mid; });
+  if (!m) return;
+  m.students.push({id:uid(), name:val, done:false});
+  inp.value = '';
+  save(); render();
+  setTimeout(function(){ var el=ge('SINP-'+mid); if(el) el.focus(); }, 50);
+}
+
+function copyName(mid, sid) {
+  var m = st.months.find(function(x){ return x.id===mid; });
+  if (!m) return;
+  var s = m.students.find(function(x){ return x.id===sid; });
+  if (!s) return;
+  var text = s.name + ' ' + m.title + ' çırak öğrenci ödemesi';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){
+      toast('Kopyalandı: ' + text);
+    }).catch(function(){
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Kopyalandı!'); }
+  catch(e) { toast('Kopyalanamadı, tarayıcı izin vermedi.'); }
+  document.body.removeChild(ta);
+}
+
+// ---- MODAL ----
+function openModal(title, val, cb) {
+  modalCb = cb;
+  ge('M_TITLE').textContent = title;
+  ge('M_INPUT').value = val || '';
+  ge('MODAL').classList.add('open');
+  setTimeout(function(){ ge('M_INPUT').select(); }, 80);
+}
+function closeModal() {
+  ge('MODAL').classList.remove('open');
+  modalCb = null;
+}
+function confirmModal() {
+  var val = ge('M_INPUT').value.trim();
+  var cb = modalCb;
+  closeModal();
+  if (cb) cb(val);
+}
+
+// ---- EXPORT/IMPORT ----
+function exportData() {
+  var json = JSON.stringify(st, null, 2);
+  var blob = new Blob([json], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var n = new Date();
+  a.href = url;
+  a.download = 'staj-'+n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Dışa aktarıldı.');
+}
+function importData(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var p = JSON.parse(ev.target.result);
+      if (!p.months || !Array.isArray(p.months)) throw 0;
+      if (!confirm('Mevcut veriler silinsin mi?')) return;
+      st = {months:p.months, curIdx:0};
+      save(); render();
+      toast('İçe aktarıldı!');
+    } catch(err) { toast('Hata: Geçersiz dosya!'); }
+    e.target.value = '';
+  };
+  r.readAsText(file);
+}
+
+// ---- TOAST ----
+var toastTimer;
+function toast(msg) {
+  var el = ge('TOAST');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3000);
+}
+
+// ---- RENDER ----
+function render() {
+  var app = ge('APP');
+  if (!st.months.length) {
+    app.innerHTML = '<div class="empty">Henüz ay yok.</div>';
+    ge('N_NAME').textContent='—'; ge('N_CNT').textContent='';
+    ge('B_PRV').disabled=true; ge('B_NXT').disabled=true;
+    return;
+  }
+  var idx = st.curIdx;
+  var m = st.months[idx];
+  var total = st.months.length;
+
+  ge('N_NAME').textContent = m.title;
+  ge('N_CNT').textContent = (idx+1)+'. ay / toplam '+total;
+  ge('B_PRV').disabled = (idx >= total-1);
+  ge('B_NXT').disabled = (idx <= 0);
+
+  var td = m.students.filter(function(s){ return s.done; }).length;
+  var tt = m.students.length;
+  var pct = tt ? Math.round(td/tt*100) : 0;
+
+  var h = '<div class="card">';
+  h += '<div class="card-head">';
+  h += '<div><div class="card-stats"><b>'+td+'</b>/'+tt+' dekont alındı &nbsp;·&nbsp; %'+pct+'</div></div>';
+  h += '<button class="btn btn-del" data-delm="'+m.id+'">Ayı Sil</button>';
+  h += '</div>';
+  h += '<div class="prog"><div class="prog-fill" style="width:'+pct+'%"></div></div>';
+
+  h += '<div class="slist">';
+  m.students.forEach(function(s) {
+    h += '<div class="srow'+(s.done?' done':'')+'">';
+    // Checkbox
+    h += '<div class="cb" data-toggle="'+m.id+'" data-sid="'+s.id+'">'+(s.done?'&#10003;':'')+'</div>';
+    // İsim
+    h += '<div class="sname" data-toggle="'+m.id+'" data-sid="'+s.id+'">'+esc(s.name)+'</div>';
+    // Sağ butonlar
+    h += '<div class="sacts">';
+    h += '<button class="copy-btn" data-copy="'+m.id+'" data-sid="'+s.id+'" title="Dosya adını kopyala">&#128203;</button>';
+    h += '<button class="sdel" data-dels="'+m.id+'" data-sid="'+s.id+'" title="Öğrenciyi sil">&#215;</button>';
+    h += '</div>';
+    h += '</div>';
+  });
+
+  // Öğrenci ekle
+  h += '<div class="add-row">';
+  h += '<input class="add-inp" id="SINP-'+m.id+'" type="text" placeholder="Öğrenci adı ekle..." data-mid="'+m.id+'">';
+  h += '<button class="add-abtn" data-addm="'+m.id+'">+</button>';
+  h += '</div>';
+
+  h += '</div></div>';
+  app.innerHTML = h;
+}
+
+// ---- INIT ----
+load();
+render();
+
+// APP event delegation - SADECE BİR KEZ eklenir
+ge('APP').addEventListener('click', function(e) {
+  var dm = e.target.closest('[data-delm]');
+  if (dm) { deleteMonth(Number(dm.dataset.delm)); return; }
+  var tog = e.target.closest('[data-toggle]');
+  if (tog) { toggleStudent(Number(tog.dataset.toggle), Number(tog.dataset.sid)); return; }
+  var cp = e.target.closest('[data-copy]');
+  if (cp) { e.stopPropagation(); copyName(Number(cp.dataset.copy), Number(cp.dataset.sid)); return; }
+  var ds = e.target.closest('[data-dels]');
+  if (ds) { e.stopPropagation(); deleteStudent(Number(ds.dataset.dels), Number(ds.dataset.sid)); return; }
+  var addm = e.target.closest('[data-addm]');
+  if (addm) { addStudent(Number(addm.dataset.addm)); return; }
+});
+ge('APP').addEventListener('keydown', function(e) {
+  if (e.key==='Enter') {
+    var inp = e.target.closest('.add-inp');
+    if (inp) addStudent(Number(inp.dataset.mid));
+  }
+});
+
+ge('M_OK').addEventListener('click', confirmModal);
+ge('M_CANCEL').addEventListener('click', closeModal);
+ge('M_INPUT').addEventListener('keydown', function(e){ if(e.key==='Enter') confirmModal(); if(e.key==='Escape') closeModal(); });
+ge('MODAL').addEventListener('click', function(e){ if(e.target===ge('MODAL')) closeModal(); });
+ge('B_ADD').addEventListener('click', addNextMonth);
+ge('B_EXP').addEventListener('click', exportData);
+ge('B_IMP').addEventListener('click', function(){ ge('F_IMP').click(); });
+ge('F_IMP').addEventListener('change', importData);
+ge('B_CLN').addEventListener('click', cleanOld);
+ge('B_PRV').addEventListener('click', function(){ navigate(1); });
+ge('B_NXT').addEventListener('click', function(){ navigate(-1); });
+</script>
+</body>
+</html>
